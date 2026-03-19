@@ -2,38 +2,38 @@ package main;
 
 import java.util.ArrayList;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
 
 public class Broker {
-    private final ArrayBlockingQueue<Integer> queue;
+    private final BlockingQueue<Integer> queue;
     private final ArrayList<Producer> producers = new ArrayList<>();
     private final ArrayList<Consumer> consumers = new ArrayList<>();
-    
+
     public Broker() {
         this.queue = new ArrayBlockingQueue<>(100);
     }
 
     public void debug() {
-        Object[] array = queue.toArray();
-        System.out.println("Current queue: " + java.util.Arrays.toString(array));
+        System.out.println("[Broker] queue size: " + queue.size() + " | contents: " + queue);
     }
-    
-    public void RegisterProducer(Producer producer) {
+
+    public void registerProducer(Producer producer) {
         producers.add(producer);
         producer.setBuffer(queue);
     }
 
-    public void RegisterConsumer(Consumer consumer) {
+    public void registerConsumer(Consumer consumer) {
         consumers.add(consumer);
         consumer.setBuffer(queue);
     }
 
     public void start() {
         for (Producer producer : producers) {
-            new Thread(producer::startProducing).start();
+            new Thread(producer).start();
         }
 
         for (Consumer consumer : consumers) {
-            new Thread(consumer::startConsuming).start();
+            new Thread(consumer).start();
         }
 
         while (true) {

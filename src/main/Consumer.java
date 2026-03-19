@@ -1,11 +1,11 @@
 package main;
 
-import java.util.Queue;
+import java.util.concurrent.BlockingQueue;
 
-public class Consumer extends Thread {
-    public Queue<Integer> buffer;
+public class Consumer implements Runnable {
+    private BlockingQueue<Integer> buffer;
 
-    public void setBuffer(Queue<Integer> buffer) {
+    public void setBuffer(BlockingQueue<Integer> buffer) {
         this.buffer = buffer;
     }
 
@@ -15,11 +15,9 @@ public class Consumer extends Thread {
         }
 
         while (true) {
-            if (!buffer.isEmpty()) {
-                buffer.poll();
-            }
-
             try {
+                Integer value = buffer.take();
+                System.out.println("[Consumer] consumed: " + value + " | queue size: " + buffer.size());
                 Thread.sleep((int) (Math.random() * 1000));
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

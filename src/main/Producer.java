@@ -1,17 +1,21 @@
 package main;
 
-import java.util.Collection;
+import java.util.concurrent.BlockingQueue;
 
-public class Producer extends Thread {
-    private Collection<Integer> buffer;
+public class Producer implements Runnable {
+    private BlockingQueue<Integer> buffer;
     private Behavior producingBehavior;
 
     public Producer(Behavior producingBehavior) {
         this.producingBehavior = producingBehavior;
     }
 
-    public void setBuffer(Collection<Integer> buffer) {
+    public void setBuffer(BlockingQueue<Integer> buffer) {
         this.buffer = buffer;
+    }
+
+    public void setProducingBehavior(Behavior producingBehavior) {
+        this.producingBehavior = producingBehavior;
     }
 
     public void startProducing() {
@@ -24,21 +28,18 @@ public class Producer extends Thread {
         }
 
         while (true) {
-            buffer.add(producingBehavior.execute());
-        
             try {
+                Integer value = producingBehavior.execute();
+                buffer.put(value);
+                System.out.println("[Producer] produced: " + value + " | queue size: " + buffer.size());
                 Thread.sleep((int) (Math.random() * 1000));
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;
-            };
+            }
         }
     }
 
-    public void setProducingBehavior(Behavior producingBehavior) {
-        this.producingBehavior = producingBehavior;
-    }
-    
     @Override
     public void run() {
         startProducing();
